@@ -432,7 +432,6 @@ export default function App() {
           <div className="metric"><span>Unknown faces</span><strong>{result?.unknown_count ?? "—"}</strong></div>
           <div className="metric"><span>Attendance recorded</span><strong>{result ? recordedCount : "—"}</strong></div>
           <div className="metric"><span>Already marked</span><strong>{result ? duplicateCount : "—"}</strong></div>
-          <div className="notice"><strong>Prototype safety note</strong><p>Uploaded images and camera frames are processed by your local API. Liveness verification is not implemented, so a photograph alone cannot prove that a live person is present.</p></div>
         </aside>
       </section>
 
