@@ -211,6 +211,45 @@ def load_recognition_models():
 # EXISTING FACE DETECTION ENDPOINT — PRESERVED
 # ---------------------------------------------------------------------
 
+def load_haar_face_detector():
+    """Return a usable Haar detector or report an actionable service failure."""
+    if not hasattr(cv2, "CascadeClassifier"):
+        raise HTTPException(
+            status_code=503,
+            detail="OpenCV is unavailable: cv2.CascadeClassifier is missing. Verify the opencv-python-headless deployment package.",
+        )
+
+    try:
+        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+    except AttributeError:
+        raise HTTPException(
+            status_code=503,
+            detail="OpenCV Haar cascade data is unavailable in this deployment.",
+        )
+
+    if not Path(cascade_path).is_file():
+        raise HTTPException(
+            status_code=503,
+            detail="OpenCV Haar cascade XML is unavailable in this deployment.",
+        )
+
+    try:
+        detector = cv2.CascadeClassifier(cascade_path)
+    except cv2.error as error:
+        raise HTTPException(
+            status_code=503,
+            detail=f"OpenCV could not initialize the Haar cascade: {error}",
+        )
+
+    if detector.empty():
+        raise HTTPException(
+            status_code=503,
+            detail="OpenCV Haar cascade initialization failed in this deployment.",
+        )
+
+    return detector
+
+
 @router.post("/detect")
 async def detect_faces(image: UploadFile = File(...)):
     if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
@@ -231,12 +270,7 @@ async def detect_faces(image: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Invalid image")
 
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    cascade_path = (
-        cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-    )
-    detector = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-)
+    detector = load_haar_face_detector()
     faces = detector.detectMultiScale(
         gray,
         scaleFactor=1.1,
