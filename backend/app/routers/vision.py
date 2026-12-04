@@ -9,6 +9,10 @@ import re
 import json
 
 import cv2
+print("CV2 MODULE:", cv2)
+print("CV2 FILE:", getattr(cv2, "__file__", "unknown"))
+print("CV2 VERSION:", getattr(cv2, "__version__", "unknown"))
+print("HAS CASCADE:", hasattr(cv2, "CascadeClassifier"))
 import joblib
 import numpy as np
 import torch
